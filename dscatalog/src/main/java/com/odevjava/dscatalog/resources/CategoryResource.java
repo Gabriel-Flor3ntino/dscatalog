@@ -1,10 +1,7 @@
 package com.odevjava.dscatalog.resources;
 
 import com.odevjava.dscatalog.dto.CategoryDTO;
-import com.odevjava.dscatalog.entities.Category;
 import com.odevjava.dscatalog.service.CategoryService;
-import com.odevjava.dscatalog.service.exceptions.EntityNotFoundException;
-import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -40,5 +37,11 @@ public class CategoryResource {
                 .toUri();
 
         return ResponseEntity.created(uri).body(dto);
+    }
+
+    @PutMapping(value = "/{id}")
+    public ResponseEntity<CategoryDTO> update(@PathVariable Long id, @RequestBody CategoryDTO dto){
+        dto = service.update(id, dto);
+        return ResponseEntity.ok().body(dto);
     }
 }
