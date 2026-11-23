@@ -3,10 +3,14 @@ package com.odevjava.dscatalog.service;
 import com.odevjava.dscatalog.dto.CategoryDTO;
 import com.odevjava.dscatalog.entities.Category;
 import com.odevjava.dscatalog.repositories.CategoryRepository;
+import com.odevjava.dscatalog.service.exceptions.DatabaseException;
 import com.odevjava.dscatalog.service.exceptions.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -17,6 +21,8 @@ public class CategoryService {
 
     @Autowired
     private CategoryRepository repository;
+    @Autowired
+    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
 
     @Transactional(readOnly = true)
     public List<CategoryDTO> findAll() {
@@ -55,6 +61,18 @@ public class CategoryService {
 
         } catch (EntityNotFoundException e) {
             throw new ResourceNotFoundException("Id not found " +id);
+        }
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS)
+    public void delete(Long id) {
+        if(!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Resource not find!");
+        }
+        try {
+            repository.deleteById(id);
+        } catch (DataIntegrityViolationException e) {
+            throw new DatabaseException("Referential integrity failure");
         }
     }
 }
